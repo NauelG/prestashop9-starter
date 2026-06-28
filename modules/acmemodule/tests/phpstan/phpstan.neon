@@ -16,10 +16,10 @@ parameters:
   bootstrapFiles:
     - ../../vendor/prestashop/php-dev-tools/phpstan/bootstrap.php
 
-  # Symfony DI container (OPCIONAL — habilita inferencia de tipos del container).
-  # El hash de ContainerXXXX es DINÁMICO: PS lo regenera en cada rebuild, por eso
-  # no se puede fijar aquí. PHPStan corre sin esto (solo pierde inferencia del DI).
-  # Para habilitarlo, tras `make fresh` obtené la ruta real y descomentá:
+  # Symfony DI container (OPTIONAL — enables DI container type inference).
+  # The ContainerXXXX hash is DYNAMIC: PS regenerates it on every rebuild, so it
+  # cannot be hardcoded here. PHPStan runs without it (only loses DI inference).
+  # To enable it, after `make fresh` get the real path and uncomment:
   #   docker compose exec prestashop sh -c 'ls /var/www/html/var/cache/dev/Container*/srcApp_Kernel*.xml'
   # symfony:
   #   container_xml_path: /var/www/html/var/cache/dev/Container<HASH>/srcApp_KernelDevDebugContainer.xml

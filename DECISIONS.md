@@ -1,190 +1,204 @@
-# Decisiones de arquitectura (ADR)
+# Architecture Decisions (ADR)
 
-> **Este documento tiene PRIORIDAD sobre el brief inicial.**
-> El brief se redactó para PrestaShop 8.x. Tras verificar contra el core real de
-> **PrestaShop 9.1.4** (clonado e inspeccionado, no de memoria), varios supuestos
-> cambiaron. Ante cualquier conflicto, manda lo escrito aquí.
+> **This document takes PRECEDENCE over the initial brief.**
+> The brief was written for PrestaShop 8.x. After verifying against the actual
+> **PrestaShop 9.1.4** core (cloned and inspected, not from memory), several
+> assumptions changed. In case of any conflict, what is written here prevails.
 
-Verificado sobre: `PrestaShop/PrestaShop` tag `9.1.4` (commit `4f76530`),
+Verified against: `PrestaShop/PrestaShop` tag `9.1.4` (commit `4f76530`),
 `PrestaShop/hummingbird` `2.1.0`, `PrestaShop/classic-theme` `3.1.2`.
 
 Scaffold: `chore: scaffold acme ecosystem (docker dev + acmetheme + acmemodule + tooling)` (2026-06-07).
 
-## Resumen de decisiones
+## Decision summary
 
-| # | Tema | Brief inicial (PS8) | Decisión final (PS9.1.4) | Evidencia |
-|---|------|---------------------|--------------------------|-----------|
-| 1 | Versión objetivo | PS 8.x / PHP 8.1 | **PS 9.1.4 / PHP 8.3** | `src/Core/Version.php`, `composer.json: "php": ">=8.1"` |
-| 2 | Framework admin | Symfony 4.4 | **Symfony 6.4 LTS** | `composer.json: symfony/* ~6.4.0` |
-| 3 | `ps_versions_compliancy` | 8.0.0–8.99.99 | **min `9.0.0`, max `_PS_VERSION_`** | patrón en módulos nativos; `Module.php:297` (sin padding desde v8) |
-| 4 | Theme padre | child de `classic` | **child de `hummingbird`** | ver ADR-001 |
-| 5 | Estrategia de assets | (sin definir) | **`use_parent_assets: false`** | ver ADR-002 |
-| 6 | Toolchain de assets | webpack + JS/TS | **Webpack 5 + esbuild-loader (TS) + SCSS `@layer`** | espeja `hummingbird` (mismo stack) |
-| 7 | Namespace módulo | `AcmeModule\` | **`Acme\Module\` → `src/`** | patrón `Vendor\Module\Name\` del core |
-| 8 | Traducciones | "archivo es" | **Sistema nuevo XLF `es-ES`** (`Modules.Acmemodule.*`) | `xlftranslatedmodule`, `isUsingNewTranslationSystem()` |
-| 9 | Nombres | acmetheme / acmemodule | **confirmados** (clase `Acmemodule`, prefijo `acme`) | — |
-| 10 | Deploy | SFTP whitelist | **solo `themes/` y `modules/`; fuentes y credenciales NO se suben** | — |
-| 11 | Tag docker | (sin definir) | **`9.1.3-8.3` pin + `PS_IMAGE_TAG` para migrar** | ADR-004 |
-| 12 | PHPStan runner | (sin definir) | **`docker exec` dentro del contenedor PS** | ADR-005 |
-| 13 | `PS_FOLDER_ADMIN` | (sin definir) | **default `admin` (sin customizar)** | ADR-006 |
-| 14 | Integración CQRS del módulo | (sin definir) | **`autoconfigure` + `#[AsCommandHandler]`, SIN bundle** | ADR-007 |
-| 15 | Composer en entorno dev | (sin definir) | **Horneado en la imagen vía Dockerfile (`COPY --from=composer:2`)** | ADR-008 |
+| # | Topic | Initial brief (PS8) | Final decision (PS9.1.4) | Evidence |
+|---|-------|---------------------|--------------------------|----------|
+| 1 | Target version | PS 8.x / PHP 8.1 | **PS 9.1.4 / PHP 8.3** | `src/Core/Version.php`, `composer.json: "php": ">=8.1"` |
+| 2 | Admin framework | Symfony 4.4 | **Symfony 6.4 LTS** | `composer.json: symfony/* ~6.4.0` |
+| 3 | `ps_versions_compliancy` | 8.0.0–8.99.99 | **min `9.0.0`, max `_PS_VERSION_`** | pattern in native modules; `Module.php:297` (no padding since v8) |
+| 4 | Parent theme | child of `classic` | **child of `hummingbird`** | see ADR-001 |
+| 5 | Asset strategy | (undefined) | **`use_parent_assets: false`** | see ADR-002 |
+| 6 | Asset toolchain | webpack + JS/TS | **Webpack 5 + esbuild-loader (TS) + SCSS `@layer`** | mirrors `hummingbird` (same stack) |
+| 7 | Module namespace | `AcmeModule\` | **`Acme\Module\` → `src/`** | core's `Vendor\Module\Name\` pattern |
+| 8 | Translations | "es file" | **New XLF system `es-ES`** (`Modules.Acmemodule.*`) | `xlftranslatedmodule`, `isUsingNewTranslationSystem()` |
+| 9 | Names | acmetheme / acmemodule | **confirmed** (class `Acmemodule`, prefix `acme`) | — |
+| 10 | Deploy | SFTP whitelist | **only `themes/` and `modules/`; sources and credentials are NOT uploaded** | — |
+| 11 | Docker tag | (undefined) | **`9.1.3-8.3` pin + `PS_IMAGE_TAG` to migrate** | ADR-004 |
+| 12 | PHPStan runner | (undefined) | **`docker exec` inside the PS container** | ADR-005 |
+| 13 | `PS_FOLDER_ADMIN` | (undefined) | **default `admin` (no customization)** | ADR-006 |
+| 14 | Module CQRS integration | (undefined) | **`autoconfigure` + `#[AsCommandHandler]`, WITHOUT bundle** | ADR-007 |
+| 15 | Composer in dev environment | (undefined) | **Baked into the image via Dockerfile (`COPY --from=composer:2`)** | ADR-008 |
 
 ---
 
-## ADR-001 — Theme child de `hummingbird`, no de `classic`
+## ADR-001 — Child theme of `hummingbird`, not `classic`
 
-**Contexto.** Cuando el proyecto prioriza **accesibilidad** y **PageSpeed**, y se
-implementa un diseño propio sobre la base del theme.
+**Context.** When the project prioritizes **accessibility** and **PageSpeed**, and a custom
+design is implemented on top of the base theme.
 
-**Decisión.** El theme `acmetheme` es child de **`hummingbird`** (default de fábrica
-en PS 9.1.4: `Theme.php:27 const DEFAULT_THEME = 'hummingbird'`, `.env: PS_FF_DEFAULT_THEME=hummingbird`).
+**Decision.** The acmetheme theme is a child of **`hummingbird`** (factory default in
+PS 9.1.4: `Theme.php:27 const DEFAULT_THEME = 'hummingbird'`, `.env: PS_FF_DEFAULT_THEME=hummingbird`).
 
-**Justificación (medido en el código de ambos themes):**
+**Rationale (measured in both theme codebases):**
 
-| Eje | hummingbird 2.1.0 | classic 3.1.2 |
-|-----|-------------------|---------------|
-| jQuery | 0 (prohibido por diseño) | 17 archivos JS, carga global render-blocking |
-| Bootstrap | 5.3.3 estable | 4.0.0-**alpha.5** (2016) + Tether |
-| TypeScript | sí, nativo | no |
-| Atributos ARIA | 267 | 60 |
+| Axis | hummingbird 2.1.0 | classic 3.1.2 |
+|------|-------------------|---------------|
+| jQuery | 0 (prohibited by design) | 17 JS files, render-blocking global load |
+| Bootstrap | 5.3.3 stable | 4.0.0-**alpha.5** (2016) + Tether |
+| TypeScript | yes, native | no |
+| ARIA attributes | 267 | 60 |
 | `role=` | 249 | 56 |
-| Skip links | sí | no |
+| Skip links | yes | no |
 | `aria-live` | 8 | 0 |
-| Landmarks | `<header>/<main>/<footer>` correctos | `<header>`/`<footer>` anidados en `<main>` (incorrecto) |
-| CSS `@layer` | 9 capas | no |
-| Polyfills IE11 | ninguno | flexibility + Tether (peso muerto) |
+| Landmarks | correct `<header>/<main>/<footer>` | `<header>`/`<footer>` nested inside `<main>` (incorrect) |
+| CSS `@layer` | 9 layers | no |
+| IE11 polyfills | none | flexibility + Tether (dead weight) |
 
-Para a11y + performance, classic está descalificado. Los datos del código de ambos
-themes respaldan elegir hummingbird cuando a11y/PageSpeed son prioridad.
+For a11y + performance, classic is disqualified. Code data from both themes supports
+choosing hummingbird when a11y/PageSpeed are the priority.
 
 ---
 
 ## ADR-002 — `use_parent_assets: false`
 
-**Decisión.** El child **no hereda** el CSS/JS compilado del padre.
+**Decision.** The child does **not inherit** the parent's compiled CSS/JS.
 
-**Justificación.** Carga únicamente el CSS/TS propio → peso mínimo → mejor PageSpeed.
-Coherente con un diseño pixel-perfect ya cerrado (se estiliza desde cero igual).
-Lo que SÍ se hereda gratis: el **markup accesible** de hummingbird en todos los
-templates de plumbing que no se sobreescriban (errores, sitemap, etc.).
+**Rationale.** Loads only its own CSS/TS → minimal footprint → better PageSpeed.
+Consistent with a pixel-perfect design already closed (styled from scratch anyway).
+What IS inherited for free: hummingbird's **accessible markup** in all plumbing
+templates that are not overridden (errors, sitemap, etc.).
 
-**Mecanismo de registro — RESUELTO (scaffold 2026-06-07).** El core auto-registra
-`assets/css/theme.css` y `assets/js/theme.js` del child activo. Evidencia:
+**Registration mechanism — RESOLVED (scaffold 2026-06-07).** The core auto-registers
+`assets/css/theme.css` and `assets/js/theme.js` for the active child. Evidence:
 
 - `FrontController.php:975` → `registerStylesheet('theme-main', '/assets/css/theme.css', ...)`
 - `FrontController.php:985` → `registerJavascript('theme-main', '/assets/js/theme.js', ...)`
-- Ambas llamadas son **incondicionales** (no están gateadas por `use_parent_assets`).
-- `AbstractAssetManager.php:37` itera dirs `[child, parent, base]` y devuelve el
-  **primero que existe en disco** → el child gana siempre que tenga el archivo.
-- `use_parent_assets` solo aparece en `FrontController.php:1533` para cambiar
-  variables de URL de template (`$css_url`, `{$child_*_url}`). No afecta `setMedia`.
-- **Conclusión:** basta con que existan `assets/css/theme.css` y `assets/js/theme.js`
-  en el child (producidos por webpack). **No hace falta ningún hook** en acmemodule.
+- Both calls are **unconditional** (not gated by `use_parent_assets`).
+- `AbstractAssetManager.php:37` iterates dirs `[child, parent, base]` and returns the
+  **first one that exists on disk** → the child always wins if it has the file.
+- `use_parent_assets` only appears in `FrontController.php:1533` to change template URL
+  variables (`$css_url`, `{$child_*_url}`). It does not affect `setMedia`.
+- **Conclusion:** it is sufficient for `assets/css/theme.css` and `assets/js/theme.js`
+  to exist in the child (produced by webpack). **No hook is needed** in acmemodule.
 
 ---
 
-## ADR-004 — Tag de imagen Docker: `9.1.3-8.3` (pin explícito)
+## ADR-004 — Docker image tag: `9.1.3-8.3` (explicit pin)
 
-**Decisión.** `PS_IMAGE_TAG=prestashop/prestashop:9.1.3-8.3` como valor por defecto en `.env.example`.
+**Decision.** `PS_IMAGE_TAG=prestashop/prestashop:9.1.3-8.3` as the default value in `.env.example`.
 
-**Justificación.** `9.1.4-8.3` no estaba publicado en Docker Hub al momento del scaffold (2026-06-07, la release tiene 2 días). Se pinea explícitamente para reproducibilidad. Ruta de migración: cambiar `PS_IMAGE_TAG` en `.env` y ejecutar `make fresh` cuando el tag esté disponible. Alternativa flotante considerada: `9.1-8.3` (rechazada: menos reproducible).
-
----
-
-## ADR-005 — PHPStan vía `docker exec` (core efímero)
-
-**Decisión.** `make stan` ejecuta PHPStan **dentro** del contenedor prestashop.
-
-**Justificación.** El core de PS es efímero (no hay named volume de `/var/www/html`), por lo que `_PS_ROOT_DIR_` no existe en el host. `docker exec` reutiliza el core que ya está corriendo. El bind del módulo ya está montado. El bootstrap de `php-dev-tools` (en `modules/acmemodule/vendor/`) define constantes PS y carga el autoloader via `_PS_ROOT_DIR_=/var/www/html`. Rechazadas: (b) named volume del core → setup pesado y stale; (c) core como dep dev → ~500 MB duplicados.
+**Rationale.** `9.1.4-8.3` was not published on Docker Hub at the time of the scaffold
+(2026-06-07, the release was 2 days old). Pinned explicitly for reproducibility. Migration
+path: change `PS_IMAGE_TAG` in `.env` and run `make fresh` when the tag is available.
+Floating alternative considered: `9.1-8.3` (rejected: less reproducible).
 
 ---
 
-## ADR-006 — `PS_FOLDER_ADMIN`: usar el default `admin`
+## ADR-005 — PHPStan via `docker exec` (ephemeral core)
 
-**Decisión.** No setear `PS_FOLDER_ADMIN` en `.env`. La imagen oficial usa `admin` como carpeta por defecto.
+**Decision.** `make stan` runs PHPStan **inside** the prestashop container.
 
-**Justificación.** Personalizar `PS_FOLDER_ADMIN` tuvo bugs en PS 9.0.x (issue #40348). La URL del Back Office la imprime el contenedor en el log de instalación (`make logs`). Sin necesidad de customización, se usa el default.
-
----
-
-## ADR-007 — CQRS en el módulo: `autoconfigure`, sin bundle Symfony
-
-**Contexto.** Para que `acmemodule` use el patrón CQRS de PS9 (despachar comandos/queries
-y registrar sus handlers), se evaluó si el módulo debe declararse como bundle de Symfony.
-Hipótesis inicial (descartada): "hace falta un bundle". **Falso**, verificado contra el core.
-
-**Decisión.** El módulo registra sus handlers con `#[AsCommandHandler]` / `#[AsQueryHandler]`
-+ `autoconfigure: true` en `config/services.yml`. **No** se declara como bundle ni se
-registran tags manualmente.
-
-**Justificación (evidencia en el core PS 9.1.4):**
-- `LoadServicesFromModulesPass` carga `modules/<m>/config/services.yml` en
-  `TYPE_BEFORE_OPTIMIZATION` priority **200** (respeta `autowire`/`autoconfigure`).
-- `CommandAndQueryRegisterPass` registra el callback de `#[AsCommandHandler]`; el
-  `AttributeAutoconfigurationPass` de Symfony lo aplica en priority **100** — DESPUÉS de
-  que los servicios del módulo ya están en el container. Por eso el auto-registro funciona.
-- PS9 usa **Symfony Messenger** (no Tactician; los devdocs están desactualizados). La tag
-  final es `messenger.message_handler`.
-- `PrestaShopBundle::registerBundles()` no incluye módulos: no hay mecanismo de bundle para
-  módulos, y no se necesita.
-- Bus: inyectar `PrestaShop\PrestaShop\Core\CommandBus\CommandBusInterface` (autowire) o el
-  alias público `@prestashop.core.command_bus` / `@prestashop.core.query_bus` (mismo servicio;
-  **`QueryBusInterface` NO existe**).
-
-**Gotchas reales (no de bundle):**
-1. El módulo debe estar **instalado** en la BD (`prestashop.installed_modules`), no basta el archivo.
-2. **PSR-4 autoload**: el bind-mount de docker no corre `composer dump-autoload`; generar el
-   `vendor/` del módulo o registrar el autoloader (ya hay `require vendor/autoload.php` condicional).
-3. **Limpiar cache** tras tocar `services.yml`.
-4. El handler debe tener **exactamente 1 parámetro tipado** (lo infiere `guessHandledClasses`).
-
-Referencia en memoria: `acme/ps9-module-cqrs-container`.
+**Rationale.** The PS core is ephemeral (there is no named volume for `/var/www/html`),
+so `_PS_ROOT_DIR_` does not exist on the host. `docker exec` reuses the already-running
+core. The module bind-mount is already mounted. The `php-dev-tools` bootstrap (in
+`modules/acmemodule/vendor/`) defines PS constants and loads the autoloader via
+`_PS_ROOT_DIR_=/var/www/html`. Rejected alternatives: (b) named volume for the core →
+heavy setup and stale data; (c) core as a dev dep → ~500 MB duplicated.
 
 ---
 
-## ADR-008 — Composer horneado en la imagen Docker (no en runtime)
+## ADR-006 — `PS_FOLDER_ADMIN`: use the default `admin`
 
-**Contexto.** La imagen oficial `prestashop/prestashop` NO incluye Composer. El tooling
-del módulo lo requiere: `composer install` (deps), `make stan` (PHPStan vía php-dev-tools),
-`make test` (PHPUnit). En un entorno fresco esos flujos fallaban — detectado en la primera
-ejecución end-to-end (2026-06-27), nunca corrida desde el scaffold.
+**Decision.** Do not set `PS_FOLDER_ADMIN` in `.env`. The official image uses `admin`
+as the default folder.
 
-**Decisión.** El servicio `prestashop` se construye desde `docker/prestashop.Dockerfile`,
-que extiende la imagen oficial y copia Composer desde la imagen oficial `composer:2`
-(`COPY --from=composer:2`). `PS_IMAGE_TAG` se pasa como build arg, preservando la ruta de
-migración de versión (ADR-004).
-
-**Justificación.**
-- Determinista y sin descargas en runtime (vs instalar `composer.phar` en cada arranque,
-  que se pierde por el core efímero — ADR-005).
-- `COPY --from=composer:2` es la práctica estándar para inyectar Composer.
-- Mantiene ADR-004: cambiar `PS_IMAGE_TAG` en `.env` + rebuild migra la versión base.
-
-**Tooling resuelto en la misma verificación end-to-end:**
-- `phpunit/phpunit` aflojado a `^10.5 || ^11.0` (resolvió a 10.5.63): `^11.5` arrastraba
-  `nikic/php-parser ^5.7` en conflicto con `prestashop/php-dev-tools 4.3`.
-- `php-dev-tools 4.3` NO provee el binario phpstan (solo `bootstrap.php` + stubs): se agregó
-  `phpstan/phpstan ^2.0` (2.2.2). La 1.12 chocaba con `composer/pcre 3.4`.
-- Verificado: `make test` → OK (2 tests, 2 assertions); `make stan` → No errors (level 5).
+**Rationale.** Customizing `PS_FOLDER_ADMIN` had bugs in PS 9.0.x (issue #40348). The
+Back Office URL is printed by the container in the install log (`make logs`). With no
+customization needed, the default is used.
 
 ---
 
-## ADR-003 — Verificación contra el core, no contra memoria
+## ADR-007 — Module CQRS: `autoconfigure`, without Symfony bundle
 
-**Decisión.** Toda convención (firma de hooks, formato de `theme.yml`, herencia de
-child, services.yml, traducciones) se valida inspeccionando el core clonado.
-Donde una firma no pueda confirmarse, se deja un **TODO explícito** en vez de adivinar.
+**Context.** For `acmemodule` to use the PS9 CQRS pattern (dispatching commands/queries
+and registering their handlers), the question of whether the module must be declared as a
+Symfony bundle was evaluated. Initial hypothesis (discarded): "a bundle is needed".
+**False**, verified against the core.
+
+**Decision.** The module registers its handlers with `#[AsCommandHandler]` / `#[AsQueryHandler]`
++ `autoconfigure: true` in `config/services.yml`. It is **not** declared as a bundle and
+tags are not registered manually.
+
+**Rationale (evidence in PS 9.1.4 core):**
+- `LoadServicesFromModulesPass` loads `modules/<m>/config/services.yml` at
+  `TYPE_BEFORE_OPTIMIZATION` priority **200** (honors `autowire`/`autoconfigure`).
+- `CommandAndQueryRegisterPass` registers the `#[AsCommandHandler]` callback; Symfony's
+  `AttributeAutoconfigurationPass` applies it at priority **100** — AFTER the module
+  services are already in the container. That is why auto-registration works.
+- PS9 uses **Symfony Messenger** (not Tactician; the devdocs are outdated). The final tag
+  is `messenger.message_handler`.
+- `PrestaShopBundle::registerBundles()` does not include modules: there is no bundle
+  mechanism for modules, and it is not needed.
+- Bus: inject `PrestaShop\PrestaShop\Core\CommandBus\CommandBusInterface` (autowire) or the
+  public alias `@prestashop.core.command_bus` / `@prestashop.core.query_bus` (same service;
+  **`QueryBusInterface` does NOT exist**).
+
+**Real gotchas (not bundle-related):**
+1. The module must be **installed** in the DB (`prestashop.installed_modules`); having the
+   file is not enough.
+2. **PSR-4 autoload**: the docker bind-mount does not run `composer dump-autoload`; generate
+   the module's `vendor/` or register the autoloader (there is already a conditional
+   `require vendor/autoload.php`).
+3. **Clear the cache** after modifying `services.yml`.
+4. The handler must have **exactly 1 typed parameter** (inferred by `guessHandledClasses`).
+
+Memory reference: `acme/ps9-module-cqrs-container`.
 
 ---
 
-## TODOs resueltos en el scaffold (2026-06-07)
+## ADR-008 — Composer baked into the Docker image (not at runtime)
 
-Todos los TODOs abiertos del documento original fueron resueltos durante el scaffold:
+**Context.** The official `prestashop/prestashop` image does NOT include Composer. The
+module tooling requires it: `composer install` (deps), `make stan` (PHPStan via
+php-dev-tools), `make test` (PHPUnit). In a fresh environment those flows failed —
+detected on the first end-to-end run (2026-06-27), never run since the scaffold.
 
-| TODO | Estado | ADR |
+**Decision.** The `prestashop` service is built from `docker/prestashop.Dockerfile`,
+which extends the official image and copies Composer from the official `composer:2` image
+(`COPY --from=composer:2`). `PS_IMAGE_TAG` is passed as a build arg, preserving the
+version migration path (ADR-004).
+
+**Rationale.**
+- Deterministic and without runtime downloads (vs. installing `composer.phar` on every
+  startup, which is lost due to the ephemeral core — ADR-005).
+- `COPY --from=composer:2` is the standard practice for injecting Composer.
+- Preserves ADR-004: changing `PS_IMAGE_TAG` in `.env` + rebuild migrates the base version.
+
+**Tooling resolved in the same end-to-end verification:**
+- `phpunit/phpunit` relaxed to `^10.5 || ^11.0` (resolved to 10.5.63): `^11.5` pulled in
+  `nikic/php-parser ^5.7` conflicting with `prestashop/php-dev-tools 4.3`.
+- `php-dev-tools 4.3` does NOT provide the phpstan binary (only `bootstrap.php` + stubs):
+  `phpstan/phpstan ^2.0` (2.2.2) was added. Version 1.12 conflicted with `composer/pcre 3.4`.
+- Verified: `make test` → OK (2 tests, 2 assertions); `make stan` → No errors (level 5).
+
+---
+
+## ADR-003 — Verification against the core, not from memory
+
+**Decision.** Every convention (hook signatures, `theme.yml` format, child inheritance,
+`services.yml`, translations) is validated by inspecting the cloned core. Where a signature
+cannot be confirmed, an **explicit TODO** is left rather than guessing.
+
+---
+
+## TODOs resolved in the scaffold (2026-06-07)
+
+All open TODOs from the original document were resolved during the scaffold:
+
+| TODO | Status | ADR |
 |------|--------|-----|
-| Registro de assets del child con `use_parent_assets:false` | **Resuelto** — core auto-registra via FrontController.php:975/985 | ADR-002 |
-| Tag de imagen Docker (`9.1.3-8.3` vs `9.1.4-8.3`) | **Resuelto** — pin `9.1.3-8.3`, ruta de migración documentada | ADR-004 |
-| PHPStan con core efímero | **Resuelto** — docker exec strategy | ADR-005 |
-| `PS_FOLDER_ADMIN` | **Resuelto** — usar default `admin` | ADR-006 |
+| Child asset registration with `use_parent_assets:false` | **Resolved** — core auto-registers via FrontController.php:975/985 | ADR-002 |
+| Docker image tag (`9.1.3-8.3` vs `9.1.4-8.3`) | **Resolved** — pin `9.1.3-8.3`, migration path documented | ADR-004 |
+| PHPStan with ephemeral core | **Resolved** — docker exec strategy | ADR-005 |
+| `PS_FOLDER_ADMIN` | **Resolved** — use default `admin` | ADR-006 |

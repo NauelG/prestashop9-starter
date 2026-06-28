@@ -4,15 +4,15 @@ services:
     autowire: true
     autoconfigure: true
 
-  # Auto-registro de los servicios del módulo. Con autoconfigure:true, los
-  # Command/Query handlers anotados con #[AsCommandHandler]/#[AsQueryHandler]
-  # se registran solos (tag messenger.message_handler). Verificado: PS9 carga
-  # este archivo (LoadServicesFromModulesPass @prio 200) y procesa los atributos
-  # después (@prio 100), SIN necesidad de declarar el módulo como bundle. ADR-007.
+  # Auto-registration of module services. With autoconfigure:true, Command/Query
+  # handlers annotated with #[AsCommandHandler]/#[AsQueryHandler] register
+  # themselves (tag messenger.message_handler). Verified: PS9 loads this file
+  # (LoadServicesFromModulesPass @prio 200) and processes attributes afterward
+  # (@prio 100), WITHOUT needing to declare the module as a bundle. ADR-007.
   Acme\Module\:
     resource: '../src/'
-    # POPOs sin lógica (commands, queries, value objects, entidades) NO son
-    # servicios: se excluyen del container. Estos dirs se crearán con las features.
+    # Plain POPOs (commands, queries, value objects, entities) are NOT services:
+    # they are excluded from the container. These dirs will be created with features.
     exclude:
       - '../src/Domain/'
       - '../src/Entity/'

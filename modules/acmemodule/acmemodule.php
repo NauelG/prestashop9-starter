@@ -67,20 +67,20 @@ class Acmemodule extends Module
      */
     public function uninstall(): bool
     {
-        // parent::uninstall() ya desregistra TODOS los hooks del módulo
-        // (Module.php:920-923 itera la tabla hook_module). No hace falta
-        // unregisterHook explícito.
+        // parent::uninstall() already unregisters ALL module hooks
+        // (Module.php:920-923 iterates the hook_module table). Explicit
+        // unregisterHook calls are not needed.
         return parent::uninstall();
     }
 
     /**
      * Hook: displayHeader — inject module CSS/JS and return optional <head> content.
      *
-     * Usa la API moderna de PS 9 (addCSS/addJS están @deprecated 1.7):
-     *   registerStylesheet/registerJavascript, firma verificada en
-     *   FrontController.php:1090,1120. El $relativePath es relativo a la raíz
-     *   del shop (lo resuelve el asset manager vía getFullPath), NO $this->_path.
-     * Module::display($file, $template) verificado en Module.php:2358.
+     * Uses the modern PS 9 API (addCSS/addJS are @deprecated since 1.7):
+     *   registerStylesheet/registerJavascript, signature verified in
+     *   FrontController.php:1090,1120. The $relativePath is relative to the
+     *   shop root (resolved by the asset manager via getFullPath), NOT $this->_path.
+     * Module::display($file, $template) verified in Module.php:2358.
      *
      * @param array<string, mixed> $params
      *
