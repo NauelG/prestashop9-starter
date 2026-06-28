@@ -1,5 +1,13 @@
 # PrestaShop 9 Starter Kit
 
+[![Use this template](https://img.shields.io/badge/use%20this-template-2ea44f?logo=github&logoColor=white)](https://github.com/NauelG/prestashop9-starter/generate)
+[![License: MIT](https://img.shields.io/github/license/NauelG/prestashop9-starter?color=blue)](LICENSE)
+[![PrestaShop 9.1.4](https://img.shields.io/badge/PrestaShop-9.1.4-df0067?logo=prestashop&logoColor=white)](https://devdocs.prestashop-project.org/)
+[![PHP 8.3](https://img.shields.io/badge/PHP-8.3-777BB4?logo=php&logoColor=white)](composer.json)
+[![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](themes/acmetheme)
+[![PHPStan level 5](https://img.shields.io/badge/PHPStan-level%205-2a6f9e)](phpstan.neon)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+
 A batteries-included, **MIT-licensed** starting point for PrestaShop 9.1 custom
 development — and a worked reference of good practices. It ships the things a new
 PrestaShop project usually has to figure out the hard way:
