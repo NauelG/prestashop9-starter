@@ -1,0 +1,27 @@
+# acmetheme — child theme de hummingbird (PrestaShop 9.1.4)
+#
+# IMPORTANTE sobre la herencia (verificado en src/Core/Addon/Theme/Theme.php:57):
+#   El core hace array_merge(parent, child) a NIVEL RAÍZ. Si declaramos aquí
+#   'meta', 'global_settings' o 'theme_settings', REEMPLAZAN por completo los del
+#   padre (no es merge recursivo) y romperíamos claves obligatorias como
+#   meta.available_layouts. Por eso NO los declaramos: se heredan intactos de
+#   hummingbird. Solo sobreescribimos lo estrictamente nuestro.
+
+name: acmetheme
+display_name: Acme Shop
+version: 1.0.0
+author:
+  name: "Acme Shop"
+  email: "dev@example.com"
+
+# Herencia: este theme extiende hummingbird (default de PS 9.1.4).
+parent: hummingbird
+
+assets:
+  # Con use_parent_assets:false el core carga SOLO nuestros assets compilados
+  # (assets/css/theme.css, assets/js/theme.js) → máximo PageSpeed.
+  # Verificado: FrontController.php:975/985 registra incondicionalmente
+  # registerStylesheet/registerJavascript para el theme activo (child primero
+  # por AbstractAssetManager.php:37 que itera dirs child→parent y devuelve
+  # el primero que existe). No hace falta ningún hook en el módulo. ADR-002.
+  use_parent_assets: false

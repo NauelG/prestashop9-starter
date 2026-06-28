@@ -1,0 +1,39 @@
+/**
+ * acmetheme — Main SCSS entry point
+ *
+ * @layer order mirrors hummingbird's layer stack.
+ * Each layer is a separate partial; import order determines cascade priority.
+ */
+
+// Declare all layers upfront to establish cascade order.
+@layer reset, base, layout, components, utilities;
+
+// ── Reset ─────────────────────────────────────────────────────────────────
+@layer reset {
+  // @import 'reset/reset';
+}
+
+// ── Base: typography, colors, design tokens ───────────────────────────────
+@layer base {
+  // @import 'base/tokens';
+  // @import 'base/typography';
+}
+
+// ── Layout: grid, containers, page structure ──────────────────────────────
+@layer layout {
+  // @import 'layout/grid';
+  // @import 'layout/header';
+  // @import 'layout/footer';
+}
+
+// ── Components: reusable UI blocks ────────────────────────────────────────
+@layer components {
+  // @import 'components/button';
+  // @import 'components/card';
+}
+
+// ── Utilities: single-purpose helpers ────────────────────────────────────
+@layer utilities {
+  // @import 'utilities/spacing';
+  // @import 'utilities/visibility';
+}

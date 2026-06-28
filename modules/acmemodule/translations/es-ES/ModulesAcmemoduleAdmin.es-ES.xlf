@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file original="Modules.Acmemodule.Admin" source-language="en-US" target-language="es-ES" datatype="plaintext">
+    <body>
+      <trans-unit id="acmemodule_display_name">
+        <source>ACME Custom</source>
+        <target>ACME Personalizado</target>
+        <note>Module displayName — modules/acmemodule/acmemodule.php</note>
+      </trans-unit>
+      <trans-unit id="acmemodule_description">
+        <source>Custom theme and storefront enhancements for Acme Shop.</source>
+        <target>Mejoras personalizadas de tema y tienda para Acme Shop.</target>
+        <note>Module description — modules/acmemodule/acmemodule.php</note>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

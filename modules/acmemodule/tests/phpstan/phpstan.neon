@@ -1,0 +1,34 @@
+parameters:
+  level: 5
+
+  # Analyse the whole module (relative to this file's location: ../../ = module root)
+  paths:
+    - ../../
+
+  excludePaths:
+    - ../../vendor/
+    - ../../node_modules/
+    - ../../tests/
+
+  # Bootstrap loads PS constants and the core autoloader.
+  # _PS_ROOT_DIR_ MUST be set (injected by `make stan` via the docker exec command).
+  # vendor/prestashop/php-dev-tools installed via `composer install` in the module.
+  bootstrapFiles:
+    - ../../vendor/prestashop/php-dev-tools/phpstan/bootstrap.php
+
+  # Symfony DI container (OPCIONAL — habilita inferencia de tipos del container).
+  # El hash de ContainerXXXX es DINÁMICO: PS lo regenera en cada rebuild, por eso
+  # no se puede fijar aquí. PHPStan corre sin esto (solo pierde inferencia del DI).
+  # Para habilitarlo, tras `make fresh` obtené la ruta real y descomentá:
+  #   docker compose exec prestashop sh -c 'ls /var/www/html/var/cache/dev/Container*/srcApp_Kernel*.xml'
+  # symfony:
+  #   container_xml_path: /var/www/html/var/cache/dev/Container<HASH>/srcApp_KernelDevDebugContainer.xml
+
+  dynamicConstantNames:
+    - _PS_VERSION_
+    - _PS_MODULE_DIR_
+    - _PS_ROOT_DIR_
+    - __PS_BASE_URI__
+    - _PS_BASE_URL_
+    - _DB_PREFIX_
+    - _PS_MODE_DEV_

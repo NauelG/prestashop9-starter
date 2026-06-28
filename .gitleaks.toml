@@ -1,0 +1,23 @@
+# gitleaks configuration for prestashop9-starter.
+# Run on-demand: `make secrets`. Runs on pre-commit via scripts/hooks/pre-commit.
+
+title = "prestashop9-starter gitleaks config"
+
+[extend]
+# Build on top of gitleaks' default ruleset (AWS keys, generic API tokens, etc.).
+useDefault = true
+
+[allowlist]
+description = "Placeholder credentials in example/template files are not real secrets."
+paths = [
+  '''\.env\.example$''',
+  '''.*\.example$''',
+  '''deploy/\.sftp-config\.example$''',
+  '''\.vscode/sftp\.json\.example$''',
+]
+# The placeholder values shipped in .env.example.
+regexes = [
+  '''change-me-db-password''',
+  '''change-me-root-password''',
+  '''Change-Me_2026!''',
+]

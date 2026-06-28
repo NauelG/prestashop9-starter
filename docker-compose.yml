@@ -1,0 +1,61 @@
+services:
+  prestashop:
+    # Built from the official image + Composer (ADR-008). PS_IMAGE_TAG still drives
+    # the base version (ADR-004) — change it in .env and rebuild.
+    build:
+      context: .
+      dockerfile: docker/prestashop.Dockerfile
+      args:
+        PS_IMAGE_TAG: ${PS_IMAGE_TAG:-prestashop/prestashop:9.1.3-8.3}
+    image: acme-prestashop:local
+    env_file: .env
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    ports:
+      - "${PS_PORT:-8080}:80"
+    volumes:
+      # Bind-mount our custom layers into the core
+      - ./themes/acmetheme:/var/www/html/themes/acmetheme
+      - ./modules/acmemodule:/var/www/html/modules/acmemodule
+      # Anonymous volumes: exclude dev sources and deps from the container
+      - /var/www/html/themes/acmetheme/_dev
+      - /var/www/html/themes/acmetheme/node_modules
+      - /var/www/html/modules/acmemodule/node_modules
+    restart: unless-stopped
+
+  mariadb:
+    image: mariadb:11.4
+    env_file: .env
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-prestashop}
+      MYSQL_USER: ${DB_USER:-prestashop}
+      MYSQL_PASSWORD: ${DB_PASSWD:-prestashop}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpassword}
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+
+  adminer:
+    image: adminer:latest
+    depends_on:
+      - mariadb
+    ports:
+      - "8081:8080"
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "8025:8025"   # Web UI
+      - "1025:1025"   # SMTP
+    restart: unless-stopped
+
+volumes:
+  db_data:

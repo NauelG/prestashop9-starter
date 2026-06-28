@@ -1,0 +1,19 @@
+{
+    "name": "acme/prestashop9-starter",
+    "description": "Acme Shop — PrestaShop 9.1.x dev tooling root (not deployed)",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.3"
+    },
+    "require-dev": {
+        "prestashop/php-dev-tools": "^4.3"
+    },
+    "config": {
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

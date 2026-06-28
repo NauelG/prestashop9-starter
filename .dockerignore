@@ -1,0 +1,11 @@
+node_modules/
+themes/*/_dev/
+*.map
+.env
+deploy/
+tests/
+vendor/
+.git/
+.gitignore
+README.md
+*.md

@@ -1,0 +1,13 @@
+# .sftp-config.example — Copy to .sftp-config and fill in real values.
+#                         NEVER commit .sftp-config (it's in .gitignore).
+#
+# IMPORTANT: .sftp-config is sourced as bash by deploy.sh.
+
+# SSH / SFTP target
+SFTP_HOST=your-server.example.com
+SFTP_PORT=22
+SFTP_USER=deploy_user
+SSH_KEY_PATH=~/.ssh/id_rsa     # leave empty to use SSH agent
+
+# Absolute path to the PrestaShop root on the remote server
+SFTP_REMOTE_PATH=/var/www/prestashop

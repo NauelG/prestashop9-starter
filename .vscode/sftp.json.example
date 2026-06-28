@@ -1,0 +1,27 @@
+{
+  "_comment": "Copy to .vscode/sftp.json and fill in real values. sftp.json is in .gitignore.",
+  "name": "prestashop9-starter production",
+  "host": "your-server.example.com",
+  "protocol": "sftp",
+  "port": 22,
+  "username": "deploy_user",
+  "privateKeyPath": "~/.ssh/id_rsa",
+  "remotePath": "/var/www/prestashop",
+  "uploadOnSave": false,
+  "ignore": [
+    ".vscode",
+    ".git",
+    "_dev",
+    "node_modules",
+    "*.map",
+    "webpack.config.js",
+    "postcss.config.js",
+    "tsconfig.json",
+    "package.json",
+    "package-lock.json",
+    "tests",
+    "composer.json",
+    "composer.lock",
+    ".gitignore"
+  ]
+}

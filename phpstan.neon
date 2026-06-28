@@ -1,0 +1,7 @@
+includes:
+    - modules/acmemodule/tests/phpstan/phpstan.neon
+
+# NOTE: phpstan runs INSIDE the prestashop container via `make stan`.
+# The container already has the core at /var/www/html and php-dev-tools
+# installed via the module's vendor (or root vendor mounted into the container).
+# See Makefile `stan` target and design TODO 4 for the docker exec strategy.
