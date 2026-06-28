@@ -1,0 +1,68 @@
+name: Bug report
+description: Report a problem in the starter kit (not in your downstream shop)
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve the PrestaShop 9 Starter Kit.
+        Please confirm the problem is in the **kit itself** — tooling, Docker,
+        conventions, or the `acme*` scaffolding — not in business logic you added
+        downstream.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - theme (acmetheme)
+        - module (acmemodule)
+        - docker (local dev env)
+        - deploy (SFTP)
+        - tooling (PHPStan / CS / PHPUnit / gitleaks)
+        - docs
+        - other
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What went wrong? What did you expect to happen instead?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: A minimal, ordered list of steps. Include the exact commands.
+      placeholder: |
+        1. `make fresh`
+        2. `make build`
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: gates
+    attributes:
+      label: Quality gate output (if relevant)
+      description: Paste output from `make typecheck` / `make cs` / `make stan` / `make test` / `make secrets`.
+      render: shell
+  - type: input
+    id: ps-version
+    attributes:
+      label: PrestaShop / PS_IMAGE_TAG
+      placeholder: "e.g. 9.1.4 / PS_IMAGE_TAG from .env"
+  - type: input
+    id: env
+    attributes:
+      label: Host environment
+      placeholder: "OS, Docker version, Node version, PHP/Composer (if run on host)"
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Pre-flight
+      options:
+        - label: I searched existing issues and this is not a duplicate.
+          required: true
+        - label: This is a problem in the generic kit, not in my own business logic.
+          required: true

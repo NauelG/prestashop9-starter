@@ -1,0 +1,38 @@
+name: Feature request
+description: Propose a generic improvement to the starter kit
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This kit stays **generic** — tooling, Docker, conventions, and theme/module
+        scaffolding. It is not a real shop, so proposals must not add business logic
+        or vendor-specific branding (use the `acme` placeholders).
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / motivation
+      description: What pain or gap does this address? Why does it belong in a starter?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: Describe the improvement. Note any new convention or ADR it implies.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other approaches and why you discarded them.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Pre-flight
+      options:
+        - label: This is a generic improvement, not business logic or branding.
+          required: true
+        - label: I checked DECISIONS.md — this does not reopen a closed ADR without justification.
+          required: true

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/NauelG/prestashop9-starter/security/advisories/new
+    about: Report security issues privately — do not open a public issue.
+  - name: Conventions & architecture
+    url: https://github.com/NauelG/prestashop9-starter/blob/main/DECISIONS.md
+    about: Read the ADRs and conventions before proposing changes.
