@@ -9,6 +9,11 @@ tag is published, all changes live under **Unreleased**.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-06-28
+
+First public release — extracted, MIT-licensed, verified end-to-end (theme
+build + `make test` + `make stan` green).
+
 ### Added
 
 - **Docker dev environment** — PrestaShop + MariaDB + Adminer + Mailpit, with
@@ -32,4 +37,5 @@ tag is published, all changes live under **Unreleased**.
 - Translated all inline comments and ADR prose to English, per the
   English-artifacts convention (`AGENTS.md` golden rule #3).
 
-[Unreleased]: https://github.com/NauelG/prestashop9-starter/commits/main
+[Unreleased]: https://github.com/NauelG/prestashop9-starter/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/NauelG/prestashop9-starter/releases/tag/v1.0.0

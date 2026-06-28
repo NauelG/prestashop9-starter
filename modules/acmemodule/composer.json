@@ -2,6 +2,7 @@
     "name": "acme/acmemodule",
     "description": "ACME Custom — PrestaShop 9.1.x module",
     "type": "prestashop-module",
+    "version": "1.0.0",
     "license": "MIT",
     "authors": [
         {
